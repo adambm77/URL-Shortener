@@ -7,14 +7,13 @@ from urllib.parse import urlparse
 
 from flask import Flask, redirect, render_template_string, request
 
-# Configuration simple
 REPERTOIRE = os.path.dirname(os.path.abspath(__file__))
 FICHIER_JSON = os.path.join(REPERTOIRE, "liens.json")
 
 app = Flask(__name__)
 
 
-# ---- Fonctions de gestion du fichier JSON (très basiques) ----
+
 
 def charger_liens():
     # Si le fichier n'existe pas, on le crée avec un dictionnaire vide
@@ -24,19 +23,19 @@ def charger_liens():
             json.dump(structure_vide, f)
         return structure_vide
     
-    # Lecture simple du fichier
+
     with open(FICHIER_JSON, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
 def sauvegarder_liens(donnees):
-    # Sauvegarde directe sans fichier temporaire (.tmp)
+ 
     with open(FICHIER_JSON, "w", encoding="utf-8") as f:
         json.dump(donnees, f, indent=4)
 
 
 def generer_cle_courte():
-    # Un étudiant va utiliser random.choice au lieu de secrets
+
     caracteres = string.ascii_letters + string.digits
     cle = ""
     for i in range(6):
@@ -45,7 +44,7 @@ def generer_cle_courte():
 
 
 def valider_url(url):
-    # Validation basique et logique simple
+
     if not url:
         return False
     if not url.startswith("http://") and not url.startswith("https://"):
@@ -53,7 +52,6 @@ def valider_url(url):
     return True
 
 
-# ---- Interface HTML / CSS (Ultra Basique et Minimaliste) ----
 TEMPLATE_HTML = """
 <!DOCTYPE html>
 <html>
@@ -154,7 +152,7 @@ TEMPLATE_HTML = """
 """
 
 
-# ---- Les Routes Flask ----
+
 
 @app.route("/")
 def index():
@@ -191,14 +189,12 @@ def creer():
             message_erreur=None
         )
 
-    # Si c'est un nouveau lien, on génère une nouvelle clé
     nouvelle_cle = generer_cle_courte()
-    
-    # Éviter les doublons de clé (boucle simple)
+
     while nouvelle_cle in base_liens:
         nouvelle_cle = generer_cle_courte()
 
-    # Enregistrement
+
     base_liens[nouvelle_cle] = url_longue
     sauvegarder_liens(donnees)
 
@@ -215,12 +211,12 @@ def rediriger(code_court):
     donnees = charger_liens()
     base_liens = donnees["base_de_liens"]
 
-    # Vérification si la clé existe
+
     if code_court in base_liens:
         url_destination = base_liens[code_court]
         return redirect(url_destination)
     else:
-        # Page d'erreur basique
+  
         return "<h1>Lien introuvable !</h1><p><a href='/'>Retour à l'accueil</a></p>", 404
 
 
